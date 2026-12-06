@@ -1,19 +1,19 @@
 # Space Explorer
 
-A kids' space-learning web app I had a team of Grok Bot agents build
-for my son.
+An interactive, iPad-first space science app for kids: ten labs
+(Planet Lab with Pluto and Charon, Spacetime, Ice Age Clock, Moon,
+Seasons, Goldilocks, Heat, Water, Atoms, Quantum) running on real
+physics and NASA data, with pre-recorded narration. I built it for my
+son with a team of Grok Bot agents: I wrote the spec, directed the
+build, tested every lab on an iPad, and shipped it as a static site.
 
-I do not have a formal software background. I wrote the brief, tested
-the app on an iPad, and signed off on the wording before any narration
-was recorded. The agents wrote the code, checked the physics, recorded
-the voice, and published updates.
+Run it locally with `python3 -m http.server 8000`. The physics checks
+and the review log are in this repo.
 
-This repo is the app itself, plus the story of how it was built: what I
-asked for, what broke, and the decisions on accuracy, voice, hosting,
-and keys. A different project, a multi-agent YouTube studio, is in
-[hard-to-vary](https://github.com/just-curious148/hard-to-vary). That
-repo is a production pipeline. This one is a real app I specced, tested,
-and shipped.
+This repo is the app plus the build log: the spec, what broke and how it
+was fixed, and the decisions on accuracy, voice, hosting, and keys. My
+other build, a multi-agent YouTube production pipeline, is in
+[hard-to-vary](https://github.com/just-curious148/hard-to-vary).
 
 ![Space Explorer on a desktop browser](screenshots/desktop.png)
 
