@@ -1,0 +1,265 @@
+{
+ "voice": "eve",
+ "speed": 0.95,
+ "planet": "Mars",
+ "note": "Kid lines for the interactive Mars narration (Planet Lab only). cue = the on-screen moment that starts the line; next = the line that follows right after; act = what the screen does when the line starts; el = what glows while it is spoken. Facts are the ones already on the Mars cards (NASA sources in planet-data.js).",
+ "lines": [
+  {
+   "id": "w1",
+   "tab": "weigh",
+   "cue": "tab",
+   "next": "w2",
+   "el": ".lp-body h3",
+   "text": "Let's weigh ourselves on Mars!"
+  },
+  {
+   "id": "w2",
+   "tab": "weigh",
+   "el": ".lp-body canvas",
+   "next": "w3",
+   "text": "Look at the two scales. Mars pulls on you less than half as hard as Earth does."
+  },
+  {
+   "id": "w3",
+   "tab": "weigh",
+   "el": ".lp-range",
+   "text": "Slide to pick how much you weigh on Earth, and watch the Mars scale."
+  },
+  {
+   "id": "w4",
+   "tab": "weigh",
+   "cue": "slider",
+   "el": "#wOut",
+   "text": "See? On Mars, you would weigh less than half as much. You'd feel super light!"
+  },
+  {
+   "id": "j1",
+   "tab": "jump",
+   "cue": "tab",
+   "el": ".lp-row",
+   "text": "Guess first! If you jump on Mars with the same push as on Earth, will you go higher, lower, or about the same?"
+  },
+  {
+   "id": "j2r",
+   "tab": "jump",
+   "cue": "guess-right",
+   "next": "j3",
+   "text": "You got it! Mars pulls on you less, so you go higher."
+  },
+  {
+   "id": "j2w",
+   "tab": "jump",
+   "cue": "guess-wrong",
+   "next": "j3",
+   "text": "Nice try! Mars pulls on you less, so you actually go higher."
+  },
+  {
+   "id": "j3",
+   "tab": "jump",
+   "cue": "tab-guessed",
+   "act": "jump",
+   "next": "j4",
+   "el": ".lp-cards .lp-card:first-child",
+   "text": "Watch! On Earth, our jump is one foot high.",
+   "view": "canvas"
+  },
+  {
+   "id": "j4",
+   "tab": "jump",
+   "act": "jump",
+   "next": "j5",
+   "el": ".lp-cards .lp-card:nth-child(2)",
+   "text": "On Mars, the same push lifts you about two point six feet, and you float for more than a second!",
+   "view": "canvas"
+  },
+  {
+   "id": "j5",
+   "tab": "jump",
+   "el": "#again",
+   "text": "Tap Jump again to see it one more time."
+  },
+  {
+   "id": "j6",
+   "tab": "jump",
+   "cue": "again",
+   "act": "jump",
+   "text": "Boing! Up, up, up, and slowly down."
+  },
+  {
+   "id": "s1",
+   "tab": "surf",
+   "cue": "tab",
+   "next": "s2",
+   "el": ".lp-body h3",
+   "text": "Let's land on Mars! It's a rocky red desert with a dusty sky."
+  },
+  {
+   "id": "s2",
+   "tab": "surf",
+   "next": "s3",
+   "el": "[data-i=ground]",
+   "tap": true,
+   "text": "Look down. What color is the ground? From far away it looks red and rusty, but up close it's brown, gold and tan."
+  },
+  {
+   "id": "s3",
+   "tab": "surf",
+   "act": "minijump",
+   "next": "s4",
+   "el": ".lp-minijump",
+   "text": "Now, jump! On Earth, this push makes a jump one foot high."
+  },
+  {
+   "id": "s4",
+   "tab": "surf",
+   "act": "minijump",
+   "next": "s5",
+   "el": "[data-c=walk]",
+   "tap": true,
+   "text": "On Mars, the very same jump goes about two point six feet. That's about as high as a kitchen table!"
+  },
+  {
+   "id": "s5",
+   "tab": "surf",
+   "next": "s6",
+   "el": "[data-c=temp]",
+   "tap": true,
+   "text": "Brrr! At noon your feet could feel warm, but the air up at your head is freezing."
+  },
+  {
+   "id": "s6",
+   "tab": "surf",
+   "next": "s7",
+   "el": "[data-i=sky]",
+   "tap": true,
+   "text": "Here's a Mars secret. In the daytime the sky is a hazy butterscotch color, and the sunsets are blue!"
+  },
+  {
+   "id": "s7",
+   "tab": "surf",
+   "next": "s8",
+   "el": "[data-c=talk]",
+   "tap": true,
+   "text": "Want to call home? A radio message takes between three and twenty two minutes to reach Earth."
+  },
+  {
+   "id": "s8",
+   "tab": "surf",
+   "el": ".lp-minijump",
+   "text": "Tap Jump to hop again. What would you do first if you landed on Mars?"
+  },
+  {
+   "id": "s9",
+   "tab": "surf",
+   "cue": "jumpbtn",
+   "act": "minijump",
+   "text": "Boing! Way up high, and slowly back down."
+  },
+  {
+   "id": "z1",
+   "tab": "size",
+   "cue": "tab",
+   "next": "z2",
+   "el": ".lp-body .big",
+   "text": "How big is Mars? It's only about half as wide as Earth."
+  },
+  {
+   "id": "z2",
+   "tab": "size",
+   "text": "About six and a half Marses could fit inside Earth, like marbles in a jar!"
+  },
+  {
+   "id": "t1",
+   "tab": "temp",
+   "cue": "tab",
+   "next": "t2",
+   "el": ".lp-body .big",
+   "text": "Mars is usually freezing. On average it's about minus sixty five degrees Celsius. That's way colder than a freezer!"
+  },
+  {
+   "id": "t2",
+   "tab": "temp",
+   "text": "But at noon near the equator, the ground can feel warm, like a spring day."
+  },
+  {
+   "id": "d1",
+   "tab": "time",
+   "cue": "tab",
+   "next": "d2",
+   "text": "A day on Mars is called a sol. It's only about forty minutes longer than our day."
+  },
+  {
+   "id": "d2",
+   "tab": "time",
+   "text": "But a Mars year lasts six hundred eighty seven Earth days, almost two of our years! How old would you be in Mars years?"
+  },
+  {
+   "id": "a1",
+   "tab": "air",
+   "cue": "tab",
+   "next": "a2",
+   "el": ".lp-body .big",
+   "text": "Take a deep breath. Oops! Mars air is mostly carbon dioxide, so you'd need a spacesuit."
+  },
+  {
+   "id": "a2",
+   "tab": "air",
+   "text": "And the air is super thin. It pushes less than one percent as hard as the air here on Earth."
+  },
+  {
+   "id": "m1",
+   "tab": "topo",
+   "cue": "tab",
+   "next": "m2",
+   "el": ".lp-cards .lp-card:first-child",
+   "text": "Mars has the biggest volcano in the whole solar system. It's called Olympus Mons!"
+  },
+  {
+   "id": "m2",
+   "tab": "topo",
+   "next": "m3",
+   "el": ".lp-cards .lp-card:first-child",
+   "text": "It's about twenty two kilometers tall, like two and a half Mount Everests stacked up!"
+  },
+  {
+   "id": "m3",
+   "tab": "topo",
+   "next": "m4",
+   "el": ".lp-cards .lp-card:nth-child(2)",
+   "text": "And Valles Marineris is a giant canyon, as long as the United States is wide."
+  },
+  {
+   "id": "m4",
+   "tab": "topo",
+   "el": ".lp-ice",
+   "text": "Mars even has ice caps at its poles, and it gets two kinds of snow!"
+  },
+  {
+   "id": "o1",
+   "tab": "moons",
+   "cue": "tab",
+   "next": "o2",
+   "el": ".lp-body .big",
+   "text": "Mars has two moons. Their names are Phobos and Deimos."
+  },
+  {
+   "id": "o2",
+   "tab": "moons",
+   "el": ".lp-moon",
+   "text": "They're small and lumpy, not round like our Moon."
+  },
+  {
+   "id": "p1",
+   "tab": "photos",
+   "cue": "tab",
+   "el": "#gOpen",
+   "text": "These are real photos of Mars, taken by spacecraft, telescopes and rovers. Tap Open the photos to look!"
+  },
+  {
+   "id": "r1",
+   "tab": "src",
+   "cue": "tab",
+   "text": "This is where our Mars facts come from. Most of them come from NASA."
+  }
+ ]
+}

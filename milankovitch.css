@@ -1,0 +1,45 @@
+/* Module 9 "❄️ Ice Age Clock" (milankovitch*.js). Builds on lab.css (.lp panel, .lp-card, .st-label, .lp-say). */
+#mkCanvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;z-index:1}
+.mk-labels{position:absolute;inset:0;pointer-events:none;z-index:2;overflow:hidden}
+.mk-lab{font-size:13px;transform:translate(-50%,0)}
+.mk-lab.mk-pole{color:#ffe066;font-size:15px}
+.mk-lab.mk-star{color:#e6ebff}
+.mk-lab.mk-axis{color:#ffd23f}
+.mk-lab.mk-cyan{color:#9fe0ff}
+.mk-lab.mk-orange{color:#ffc08a}
+.mk-lab.mk-ven{color:#ffe7a8}
+.mk-lab.mk-jup{color:#ffb878}
+.mk-read{position:absolute;top:12px;left:10px;z-index:3;pointer-events:none;color:#dfe4ff;font-size:14px;line-height:1.35;text-shadow:0 1px 3px #000,0 0 3px #000}
+.mk-read .mk-when{font-size:19px;font-weight:800;color:#fff}
+.mk-read b{color:#ffd23f}
+.mk-inset{position:absolute;top:12px;right:8px;width:140px;height:140px;z-index:3;pointer-events:none}
+.mk-strip{position:absolute;left:8px;right:8px;bottom:8px;height:104px;z-index:4;touch-action:none;border-radius:14px;background:rgba(9,14,52,.88);border:1.5px solid #2b357a;overflow:hidden;cursor:ew-resize}
+.mk-strip:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
+.mk-strip canvas{display:block;width:100%;height:100%}
+.mk-panel.port{height:42%}
+.mk-panel .lp-body h3{margin:12px 0 6px;font-size:18px;color:#ffd23f}
+.mk-panel .lp-body p{margin:6px 0;line-height:1.4}
+.mk-panel .lp-body .big{font-size:17px}
+.mk-panel .lp-body .small{font-size:13px;color:#b8c0ee}
+.mk-panel .lp-body b.y{color:#ffd23f}
+.mk-panel .lp-tabs button{min-height:44px}
+.mk-s{font-size:11px;margin-left:2px;line-height:0}
+.mk-s a{color:#8fb8ff;text-decoration:none;display:inline-block;padding:4px 3px;margin:-4px -3px}
+.mk-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.mk-ln{margin:6px 0;padding-left:20px}
+.mk-ln li{margin:4px 0;line-height:1.35}
+.mk-ask{margin:6px 0 10px;padding-left:24px}
+.mk-ask li{margin:8px 0;padding:8px 10px;border-radius:12px;background:rgba(255,210,63,.08);border:1px solid rgba(255,210,63,.35);font-size:16px;line-height:1.35}
+.lp-src li{margin:6px 0}
+body.mk-on #controls .btn{min-height:48px;font-size:16px;padding:0 12px}
+body.mk-on #controls .btn.mk-cyc.on,body.mk-on #controls .btn.mk-notes.on{background:var(--accent,#ffd23f);color:#111}
+body.mk-on #controls .ctl input[type=range]{width:120px}
+body.mk-on #hint{font-size:15px;line-height:1.25}
+#controls .btn.mk-zoom[hidden]{display:none}
+@media (max-width:700px){.mk-read{font-size:13px}.mk-read .mk-when{font-size:16px}}
+
+/* Milankovitch name: module line above the readout, cycle tag in the notes title, intro box */
+.mk-read .mk-mod{font-size:16px;font-weight:800;color:#bfe6ff;letter-spacing:.2px;margin-bottom:2px}
+.lp-title h2 .mk-mc{font-size:.62em;font-weight:700;color:#bfe6ff;white-space:nowrap}
+.mk-intro{background:rgba(127,211,255,.10);border:1px solid rgba(127,211,255,.35);border-radius:12px;padding:6px 12px;margin:8px 0}
+.mk-intro p{margin:6px 0}

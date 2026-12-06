@@ -1,0 +1,15 @@
+.DS_Store
+.env
+.env.*
+*.pem
+herenow-*.json
+.herenow/
+credentials
+*.credentials
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.idea/
+.vscode/
+site/

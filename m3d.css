@@ -1,0 +1,71 @@
+/* v13 modules 11 "🌙 Moon" and 12 "🍂 Seasons" (m3d-core.js). Builds on lab.css (.lp panel, .st-label). */
+#m3Canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;z-index:1}
+.m3-labels{position:absolute;inset:0;pointer-events:none;z-index:2;overflow:hidden}
+.m3-lab{position:absolute;left:0;top:0;font-size:13px;white-space:nowrap;will-change:transform}
+.m3-lab.big{font-size:15px;font-weight:800}
+.m3-lab.y{color:#ffd23f}.m3-lab.c{color:#9fe0ff}.m3-lab.o{color:#ffc08a}.m3-lab.g{color:#a6f0a0}.m3-lab.r{color:#ff9a8a}.m3-lab.dim{opacity:.75}
+.m3-lab.on{background:#ffd23f;color:#1b1b3a}
+.m3-read{position:absolute;top:12px;left:10px;z-index:3;pointer-events:none;color:#dfe4ff;font-size:14px;line-height:1.35;text-shadow:0 1px 3px #000,0 0 3px #000}
+.m3-read .m3-mod{font-size:15px;font-weight:800;color:#bfe6ff;margin-bottom:2px}
+.m3-read .m3-big{font-size:20px;font-weight:800;color:#fff}
+.m3-read b{color:#ffd23f}
+.m3-read .m3-warn{color:#ffb0a0;font-weight:800}
+.m3-inset{position:absolute;top:12px;right:8px;z-index:3;pointer-events:none}
+.m3-inset canvas{display:block;border-radius:14px}
+.m3-inset::before{content:'';position:absolute;left:0;top:0;right:0;bottom:22px;border-radius:14px;border:2px solid #2b357a;box-sizing:border-box}
+.m3-inset-cap{position:absolute;left:0;right:0;bottom:0;height:20px;font-size:12px;font-weight:700;color:#cfd6ff;text-align:center;text-shadow:0 1px 2px #000;white-space:nowrap;overflow:hidden}
+.m3-strip{position:absolute;left:8px;right:8px;bottom:8px;z-index:4;touch-action:none;border-radius:14px;background:rgba(9,14,52,.88);border:1.5px solid #2b357a;overflow:hidden}
+.m3-strip canvas{display:block;width:100%;height:100%}
+.m3-hud{position:absolute;left:0;top:0;z-index:4;pointer-events:none}
+.m3-hud>*{pointer-events:auto}
+.m3-joy{position:absolute;left:14px;bottom:14px;width:132px;height:132px;border-radius:50%;background:rgba(20,28,80,.55);border:2px solid rgba(160,175,255,.55);touch-action:none}
+.m3-joy i{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;background:rgba(230,236,255,.85);box-shadow:0 2px 8px #000}
+.m3-jump{position:absolute;right:16px;bottom:22px;width:104px;height:104px;border-radius:50%;border:0;background:#ffd23f;color:#1b1b3a;font-size:20px;font-weight:800;box-shadow:0 3px 12px rgba(0,0,0,.6);touch-action:none;line-height:1.05}
+.m3-jump:active,.m3-jump.on{transform:scale(.94);background:#ffe680}
+.m3-fallback{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;padding:20px}
+.m3-fb-card{max-width:520px;background:#0e1440;border:2px solid #2b357a;border-radius:18px;padding:16px 20px;color:#fff}
+.m3-panel.land{width:min(420px,40%)}
+.m3-panel.port{height:40%}
+.m3-panel .lp-body h3{margin:12px 0 6px;font-size:18px;color:#ffd23f}
+.m3-panel .lp-body p{margin:6px 0;line-height:1.4}
+.m3-panel .lp-body .big{font-size:18px}
+.m3-panel .lp-body .small{font-size:13px;color:#b8c0ee}
+.m3-panel .lp-body b.y{color:#ffd23f}
+.m3-panel .lp-tabs button{min-height:44px}
+.m3-panel .lp-body a{color:#8fb8ff}
+.m3-ln{margin:6px 0;padding-left:20px}.m3-ln li{margin:5px 0;line-height:1.35}
+.m3-try{margin:6px 0 10px;padding-left:24px}
+.m3-try li{margin:8px 0;padding:8px 10px;border-radius:12px;background:rgba(255,210,63,.08);border:1px solid rgba(255,210,63,.35);font-size:16px;line-height:1.35}
+.m3-go{display:inline-block;margin:2px 0;padding:6px 10px;border-radius:10px;background:#262e63;color:#fff !important;font-weight:700;text-decoration:none;cursor:pointer}
+.m3-cmp{width:100%;border-collapse:collapse;margin:8px 0;font-size:15px}
+.m3-cmp td{padding:5px 6px;border-bottom:1px solid #2b357a}.m3-cmp td:last-child{text-align:right;font-weight:800;color:#ffd23f;white-space:nowrap}
+.m3-note{background:rgba(127,211,255,.10);border:1px solid rgba(127,211,255,.35);border-radius:12px;padding:6px 12px;margin:8px 0;font-size:15px}
+#controls .m3-views{display:flex;flex-wrap:wrap;gap:6px;width:100%}
+body.m3-on #controls .btn{min-height:48px;font-size:16px;padding:0 12px}
+body.m3-on #controls .btn.on{background:var(--accent,#ffd23f);color:#111}
+body.m3-on #controls .m3-bar{display:contents}
+body.m3-on #controls .ctl input[type=range]{width:150px}
+body.m3-on #controls .ctl output{min-width:70px;display:inline-block;font-weight:700}
+body.m3-on #hint{font-size:15px;line-height:1.25}
+@media (max-width:700px){.m3-read{font-size:13px}.m3-read .m3-big{font-size:17px}body.m3-on #controls .ctl input[type=range]{width:110px}}
+[class^="m3-"][hidden],[class*=" m3-"][hidden]{display:none!important}
+
+/* v13b eclipses */
+.m3-read .m3-hit{color:#ffb38a}.m3-read .m3-miss{color:#cfe3ff}.m3-read .m3-tally{font-size:16px;font-weight:700}.m3-read .m3-tally b{font-size:18px}.m3-read .m3-dim{opacity:.75;font-size:13px}
+
+/* v13 Read to me (device voice) */
+.m3-say{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px}
+.m3-say button{min-height:40px;padding:6px 12px;border-radius:12px;border:1px solid #4b5aa8;background:#24306e;color:#fff;font:600 14px system-ui,sans-serif;cursor:pointer}
+.m3-say .m3-say-main{background:#ffd23f;color:#1b1f3b;border-color:#ffd23f}
+.m3-say[data-state=speaking] .m3-say-main{background:#ff9f43;border-color:#ff9f43}
+.m3-say button:disabled{opacity:.5}
+.m3-say-v{font-size:11px;opacity:.7}
+.m3-say-hint{flex-basis:100%;font-size:11px;opacity:.8;line-height:1.3}
+
+/* v14 Atoms / Quantum */
+.m3-step{display:inline-flex;align-items:center;gap:4px;padding:2px 6px;border-radius:14px;background:rgba(30,40,110,.6);border:1px solid #3b4690}
+.m3-step-l{font-weight:700;font-size:15px;white-space:nowrap}
+.m3-step-n{min-width:26px;text-align:center;font-size:18px;color:#ffd23f}
+body.m3-on #controls .btn.m3-stp{min-width:44px;padding:0 8px;font-size:22px;font-weight:800}
+body.m3-on #controls .btn.m3-el{min-width:48px;padding:0 10px;font-weight:800}
+.m3-read .m3-q{color:#c9b6ff;font-weight:800}

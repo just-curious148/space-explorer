@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🪐</text></svg>"><title>Space Explorer</title>
+<style>
+:root{--bg:#0b1030;--panel:#151c48;--ink:#fff;--muted:#aab3e8;--accent:#ffd23f;--done:#36d399;--next:#ff9f43}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Trebuchet MS",system-ui,sans-serif}
+body{display:flex;flex-direction:column;min-height:100vh}
+header{display:flex;gap:8px;padding:8px;overflow-x:auto;background:#0e1440}
+.tab{flex:0 0 auto;min-width:76px;min-height:64px;border:0;border-radius:18px;background:var(--panel);color:var(--ink);font-size:15px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;padding:6px 10px}
+.tab b{font-size:26px;line-height:1}.tab.on{background:var(--accent);color:#1b1b3a}
+main{flex:1;display:flex;flex-direction:column;min-height:0;padding:8px;gap:8px}
+#stageWrap{position:relative;flex:1;min-height:300px;border-radius:20px;overflow:hidden;background:#050824}
+canvas#stage{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#hint{position:absolute;left:12px;top:10px;right:12px;font-size:20px;font-weight:700;text-shadow:0 2px 4px #000;pointer-events:none}
+#toast{position:absolute;left:50%;top:44px;transform:translateX(-50%);background:#fff;color:#1b1b3a;font-size:20px;font-weight:700;padding:10px 18px;border-radius:16px;opacity:0;transition:opacity .3s;pointer-events:none;max-width:90%;text-align:center}
+#toast.show{opacity:1}
+.tag{position:absolute;right:10px;bottom:10px;background:#ff9f43;color:#1b1b3a;font-size:13px;font-weight:700;padding:4px 8px;border-radius:10px;pointer-events:none;max-width:60%;text-align:right}
+.scale-wrap{display:inline-flex}
+.btn.scale-chip{min-height:44px;min-width:44px;font-size:15px;font-weight:700;padding:0 12px;background:transparent;color:var(--muted);border:1.5px solid #3a4380;border-radius:22px}
+.btn.scale-chip[aria-expanded=true]{color:var(--ink);border-color:var(--accent)}
+.scale-pop{position:fixed;z-index:40;width:min(460px,calc(100vw - 16px));overflow:auto;background:#141b4d;color:var(--ink);border:1px solid #3a4380;border-radius:14px;padding:8px 12px;font-size:13.5px;line-height:1.35;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.scale-pop b{display:block;margin:0 40px 4px 0;color:var(--accent)}.scale-pop .x{position:absolute;right:4px;top:4px;width:44px;height:36px;border:0;background:none;color:var(--muted);font-size:18px;cursor:pointer}.scale-pop ul{margin:0;padding-left:18px}.scale-pop li{margin:2px 0}
+#controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{min-height:56px;min-width:56px;border:0;border-radius:16px;background:var(--panel);color:var(--ink);font-size:18px;font-weight:700;padding:0 16px;cursor:pointer}
+.btn.big{background:var(--accent);color:#1b1b3a}.btn.on{outline:3px solid var(--accent)}
+.ctl{display:flex;align-items:center;gap:8px;background:var(--panel);border-radius:16px;padding:6px 12px;min-height:56px;font-weight:700}
+.ctl input[type=range]{width:160px;height:40px;accent-color:var(--accent)}
+.read{font-variant-numeric:tabular-nums;color:var(--accent);min-width:70px}
+#map{flex-shrink:0;background:#0e1440;border-radius:20px;padding:6px 8px;overflow-x:auto}
+#mapTitle{display:flex;justify-content:space-between;align-items:center;font-weight:700;color:var(--muted);font-size:14px;padding:0 4px}
+#mapInner{position:relative;height:178px}
+#mapInner svg{position:absolute;left:0;top:0}
+.chip{position:absolute;width:118px;height:44px;border-radius:14px;background:#262e63;color:#7f88c4;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;text-align:center;padding:2px 6px;line-height:1.1;border:3px solid transparent;cursor:pointer}
+.chip.next{color:#fff;border-color:var(--next);animation:pulse 1.6s infinite}
+.chip.done{background:var(--done);color:#0b1030}
+@keyframes pulse{50%{box-shadow:0 0 14px var(--next)}}
+.chip small{position:absolute;top:-9px;right:-6px;background:var(--next);color:#1b1b3a;border-radius:8px;font-size:10px;padding:1px 5px}
+footer{padding:8px 12px 14px;font-size:12px;color:var(--muted);text-align:center}
+footer a{color:#cfd6ff}
+@media (max-width:700px){.ctl input[type=range]{width:120px}#hint{font-size:17px}}
+/* v10 demo layout: hidden tabs and the Space map strip (it only links to modules 1-6); ?all=1 shows them */
+.tab[hidden]{display:none!important} html.demo-tabs #map{display:none!important}
+</style>
+<link rel="stylesheet" href="lab.css?v=19"><link rel="stylesheet" href="milankovitch.css?v=19"><link rel="stylesheet" href="goldilocks.css?v=19"><link rel="stylesheet" href="m3d.css?v=19"></head>
+<body>
+<header id="tabs"></header>
+<main>
+  <div id="stageWrap"><canvas id="stage"></canvas><div id="hint"></div><div class="tag" id="tag"></div><div id="toast"></div></div>
+  <div id="controls"></div>
+  <section id="map"><div id="mapTitle"><span>🗺️ Space map: green = done, orange = try next</span><button class="btn" id="resetProg" style="min-height:40px;font-size:14px">Start over</button></div><div id="mapInner"></div></section>
+</main>
+<footer>
+  <div>Marble Skill Taxonomy (v1) · © Generative Spark, Inc. (Marble)</div>
+  <div>Concept graph from <a href="https://github.com/withmarbleapp/os-taxonomy" target="_blank" rel="noopener">withmarbleapp/os-taxonomy</a>. Data under ODbL, text under CC BY-SA. Words on this page are our own. Physics in real units (AU, solar masses, days); orange tags mark drawings that are scaled so you can see them.</div>
+</footer>
+<script src="concepts.js?v=19"></script>
+<script src="physics.js?v=19"></script>
+<script>
+'use strict';
+const P = window.Physics, M = window.MARBLE, KMS = 1731.456837; // 1 AU/day in km/s
+const C = {sky:'mt_PiWZA8Z0ZJ', family:'mt_XlyF294bPR', sunstar:'mt_u3Y3Tb-G_n', eight:'mt_AVk2EmSULC', spin:'mt_w2xiMNkyyX', daynight:'mt_q15w--Fb5H',
+  seasons:'mt_lFiDFPkVmH', phases:'mt_ByXgbTld6R', moonorbit:'mt_15FduGRf5c', gravity:'mt_Y2WcY2lOTK', orbits:'mt_1nl396BaVa', vast:'mt_aulwq39aj8', scale:'mt_TlGhXAqC4p'};
+const LABEL = {[C.sky]:'Sun, Moon, stars',[C.family]:"Sun's family",[C.sunstar]:'Sun is a star',[C.eight]:'All 8 planets',[C.spin]:'Earth spins',[C.daynight]:'Day & night',
+  [C.seasons]:'Seasons',[C.phases]:'Moon shapes',[C.moonorbit]:'Moon trip',[C.gravity]:'Gravity pull',[C.orbits]:'Orbit or fly off',[C.vast]:'Stars are far',[C.scale]:'Real distances'};
+const SCENE_OF = {[C.sky]:'sky',[C.family]:'system',[C.sunstar]:'system',[C.eight]:'system',[C.vast]:'system',[C.scale]:'system',[C.spin]:'spin',[C.daynight]:'spin',[C.seasons]:'seasons',[C.phases]:'moon',[C.moonorbit]:'moon',[C.gravity]:'launch',[C.orbits]:'launch'};
+
+// ---------- progress store ----------
+const KEY = 'spaceExplorer.v1';
+let done = new Set(); try { done = new Set(JSON.parse(localStorage.getItem(KEY) || '[]')); } catch (e) {}
+function save() { try { localStorage.setItem(KEY, JSON.stringify([...done])); } catch (e) {} }
+function mark(id, msg) { if (done.has(id)) return; done.add(id); save(); drawMap(); toast('⭐ ' + (msg || LABEL[id]) + '!'); }
+
+// ---------- concept map ----------
+const prereq = {}; M.concepts.forEach(c => prereq[c.id] = []); M.edges.forEach(e => prereq[e.to].push(e.from));
+const level = {}; function lv(id) { if (level[id] != null) return level[id]; return level[id] = prereq[id].length ? 1 + Math.max(...prereq[id].map(lv)) : 0; }
+M.concepts.forEach(c => lv(c.id));
+const cols = {}; M.concepts.forEach(c => (cols[level[c.id]] = cols[level[c.id]] || []).push(c.id));
+const pos = {}; const CW = 150, RH = 56;
+Object.keys(cols).forEach(l => cols[l].forEach((id, i) => pos[id] = { x: 8 + l * CW, y: 6 + i * RH }));
+function drawMap() {
+  const inner = document.getElementById('mapInner'); const W = 8 + (Object.keys(cols).length) * CW, H = 6 + Math.max(...Object.values(cols).map(a => a.length)) * RH;
+  inner.style.width = W + 'px'; inner.style.height = H + 'px';
+  let svg = `<svg width="${W}" height="${H}">`;
+  M.edges.forEach(e => { const a = pos[e.from], b = pos[e.to]; const ok = done.has(e.from);
+    svg += `<path d="M${a.x + 118} ${a.y + 22} C ${a.x + 134} ${a.y + 22}, ${b.x - 16} ${b.y + 22}, ${b.x} ${b.y + 22}" stroke="${ok ? '#36d399' : '#3a4380'}" stroke-width="3" fill="none" ${e.strength === 'soft' ? 'stroke-dasharray="5 5"' : ''}/>`; });
+  inner.innerHTML = svg + '</svg>';
+  M.concepts.forEach(c => { const d = document.createElement('div'); const isDone = done.has(c.id), isNext = !isDone && prereq[c.id].every(p => done.has(p));
+    d.className = 'chip' + (isDone ? ' done' : isNext ? ' next' : ''); d.style.left = pos[c.id].x + 'px'; d.style.top = pos[c.id].y + 'px';
+    d.innerHTML = (isDone ? '✅ ' : '') + LABEL[c.id] + (isNext ? '<small>next</small>' : ''); d.title = `Marble: ${c.name} (${c.id})`; d.dataset.id = c.id;
+    d.onclick = () => go(SCENE_OF[c.id]); inner.appendChild(d); });
+}
+document.getElementById('resetProg').onclick = () => { if (confirm('Clear all stars and start over?')) { done.clear(); save(); drawMap(); } };
+
+// ---------- shell ----------
+const cv = document.getElementById('stage'), ctx = cv.getContext('2d'), hintEl = document.getElementById('hint'), tagEl = document.getElementById('tag'), ctr = document.getElementById('controls');
+let W = 0, H = 0, DPR = 1; function resize() { DPR = window.devicePixelRatio || 1; const r = cv.getBoundingClientRect(); W = r.width; H = r.height; cv.width = W * DPR; cv.height = H * DPR; ctx.setTransform(DPR, 0, 0, DPR, 0, 0); }
+window.addEventListener('resize', resize); new ResizeObserver(resize).observe(document.getElementById('stageWrap'));
+let tt; function toast(s) { const t = document.getElementById('toast'); t.textContent = s; const tg = document.getElementById('tag'); t.style.top = document.body.classList.contains('lp-open') && tg.textContent && tg.style.display !== 'none' ? (tg.offsetTop + tg.offsetHeight + 8) + 'px' : ''; /* never cover the scale tag when a panel moved it to the top */ t.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), 2600); }
+function hint(s) { hintEl.textContent = s; } function tag(s) { tagEl.textContent = s; tagEl.style.display = s ? '' : 'none'; }
+/* Lab + Spacetime: scale notes live in a small 'ⓘ Scale' chip in the toolbar; its note opens below the toolbar, never over the scene */
+function scaleInfo(lines) { const w = document.createElement('span'); w.className = 'scale-wrap'; const b = document.createElement('button'); b.type = 'button'; b.className = 'btn scale-chip'; b.id = 'scaleChip'; b.textContent = 'ⓘ Scale';
+  b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-controls', 'scalePop'); b.title = 'How this drawing is scaled';
+  const p = document.createElement('div'); p.id = 'scalePop'; p.className = 'scale-pop'; p.hidden = true; p.setAttribute('role', 'note'); p.innerHTML = '<button type="button" class="x" aria-label="Close">✕</button><b>How this drawing is scaled</b><ul>' + lines.map(t => `<li>${t}</li>`).join('') + '</ul>';
+  b.onclick = () => { p.hidden ? showScalePop() : hideScalePop(); }; p.querySelector('.x').onclick = hideScalePop; w.append(b, p); ctr.appendChild(w); return b; }
+function showScalePop() { const b = document.getElementById('scaleChip'), p = document.getElementById('scalePop'); if (!b || !p) return; p.hidden = false; b.setAttribute('aria-expanded', 'true'); placeScalePop(); }
+function hideScalePop() { const b = document.getElementById('scaleChip'), p = document.getElementById('scalePop'); if (!p) return; p.hidden = true; if (b) b.setAttribute('aria-expanded', 'false'); }
+function placeScalePop() { const b = document.getElementById('scaleChip'), p = document.getElementById('scalePop'); if (!b || !p || p.hidden) return; const r = b.getBoundingClientRect(), vw = document.documentElement.clientWidth, vh = window.innerHeight, pw = p.offsetWidth;
+  p.style.maxHeight = 'none'; const sb = document.getElementById('stageWrap').getBoundingClientRect().bottom + 8, ph = p.offsetHeight;
+  const top = Math.max(sb, Math.min(r.bottom + 8, vh - ph - 8)); /* below the toolbar; slides up over the toolbar if needed, never above the scene */ p.style.top = top + 'px'; p.style.left = Math.max(8, Math.min(r.right - pw, vw - pw - 8)) + 'px'; p.style.maxHeight = Math.max(120, vh - top - 8) + 'px'; }
+document.addEventListener('pointerdown', e => { if (!e.target.closest('.scale-wrap')) hideScalePop(); }); document.addEventListener('keydown', e => { if (e.key === 'Escape') hideScalePop(); });
+window.addEventListener('resize', placeScalePop); window.addEventListener('scroll', placeScalePop, true);
+function btn(txt, fn, cls) { const b = document.createElement('button'); b.className = 'btn ' + (cls || ''); b.textContent = txt; b.onclick = fn; ctr.appendChild(b); return b; }
+function slider(lbl, min, max, step, val, fn) { const w = document.createElement('label'); w.className = 'ctl'; w.innerHTML = `<span>${lbl}</span>`; const i = document.createElement('input'); i.type = 'range'; Object.assign(i, { min, max, step, value: val });
+  const r = document.createElement('span'); r.className = 'read'; w.append(i, r); ctr.appendChild(w); const upd = () => r.textContent = fn(+i.value); i.oninput = upd; upd(); return i; }
+function circle(x, y, r, col) { ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fillStyle = col; ctx.fill(); }
+function text(s, x, y, size, col, align) { ctx.font = `bold ${size || 16}px Trebuchet MS, sans-serif`; ctx.fillStyle = col || '#fff'; ctx.textAlign = align || 'center'; ctx.fillText(s, x, y); }
+const stars = Array.from({ length: 160 }, () => [Math.random(), Math.random(), Math.random() * 1.6 + 0.3]);
+function starfield(a) { ctx.fillStyle = '#050824'; ctx.fillRect(0, 0, W, H); stars.forEach(s => circle(s[0] * W, s[1] * H, s[2], `rgba(255,255,255,${a || 0.7})`)); }
+let ptr = { down: false, x: 0, y: 0 };
+function local(e) { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); const p = local(e); ptr = { down: true, ...p, sx: p.x, sy: p.y }; scene.down && scene.down(p); });
+cv.addEventListener('pointermove', e => { const p = local(e); if (ptr.down) { scene.drag && scene.drag(p, { x: p.x - ptr.x, y: p.y - ptr.y }); } ptr.x = p.x; ptr.y = p.y; });
+cv.addEventListener('pointerup', e => { ptr.down = false; scene.up && scene.up(local(e)); });
+cv.addEventListener('pointercancel', () => { ptr.down = false; });
+
+const SCENES = {};
+let scene = null, sceneName = '';
+const TABS = [['sky', '🌤️', 'Sky'], ['system', '🪐', 'Planets'], ['launch', '🚀', 'Gravity'], ['spin', '🌍', 'Spin'], ['seasons', '🍂', 'Seasons (old)'], ['moon', '🌙', 'Moon (old)'], ['lab', '🔬', 'Planet Lab'], ['spacetime', '🕸️', 'Spacetime'], ['ice', '❄️', 'Ice Age Clock'], ['water', '💧', 'Goldilocks Lab'], ['moon3d', '🌙', 'Moon'], ['seasons3d', '🍂', 'Seasons'], ['atoms', '⚛️', 'Atoms'], ['quantum', '🌀', 'Quantum'], ['heat', '🌡️', 'Heat'], ['water3d', '🌊', 'Water']];
+const tabsEl = document.getElementById('tabs');
+// v10 demo layout: modules 1-6 are hidden, not deleted (code, scenes and tests stay); ?all=1 brings all 10 tabs and the Space map back
+const SHOW_ALL = new URLSearchParams(location.search).get('all') === '1', HIDDEN_TABS = SHOW_ALL ? [] : ['sky', 'system', 'launch', 'spin', 'seasons', 'moon'];
+if (!SHOW_ALL) document.documentElement.classList.add('demo-tabs');
+TABS.forEach(([k, e, n]) => { const b = document.createElement('button'); b.className = 'tab'; b.dataset.k = k; b.innerHTML = `<b>${e}</b>${n}`; b.hidden = HIDDEN_TABS.includes(k); b.onclick = () => go(k); tabsEl.appendChild(b); });
+// v8: keep the active tab in view when the tab bar scrolls sideways (narrow screens, 9 tabs)
+function showTab() { const b = tabsEl.querySelector('.tab.on'); if (!b || tabsEl.scrollWidth <= tabsEl.clientWidth) return; const t = tabsEl.getBoundingClientRect(), r = b.getBoundingClientRect(); if (r.right > t.right - 4) tabsEl.scrollLeft += r.right - t.right + 12; else if (r.left < t.left + 4) tabsEl.scrollLeft -= t.left - r.left + 12; }
+// v12: coming back to a module from another module = that module's first-visit state (URL params and the saved cycle/room only count on the first load); narration stops
+function go(k) { if (HIDDEN_TABS.includes(k) || !SCENES[k]) k = 'lab'; /* nothing can land on a hidden tab */ if (scene && scene.leave) scene.leave();
+  const ret = window.SE_RETURN = !!sceneName && sceneName !== k; const SL = window.SpaceLab; if (ret && SL) { SL.Speak && SL.Speak.stop(); SL.Panel && SL.Panel.setSection && SL.Panel.setSection('weigh'); } sceneName = k; document.body.classList.toggle('wide', k === 'lab' || k === 'spacetime' || k === 'ice' || k === 'water' || k === 'moon3d' || k === 'seasons3d' || k === 'atoms' || k === 'quantum' || k === 'heat' || k === 'water3d'); [...tabsEl.children].forEach(b => b.classList.toggle('on', b.dataset.k === k)); ctr.innerHTML = ''; tag(''); scene = SCENES[k](); showTab(); try { localStorage.setItem(KEY + '.tab', k); } catch (e) {} }
+
+// ---------- Sky: tap Sun, Moon, a star ----------
+SCENES.sky = () => {
+  const got = { sun: false, moon: false, star: false }; hint('Tap the Sun, the Moon and a star! ☀️🌙⭐');
+  const S = { draw() {
+    const g = ctx.createLinearGradient(0, 0, W, 0); g.addColorStop(0, '#6ec6ff'); g.addColorStop(0.5, '#6ec6ff'); g.addColorStop(0.5, '#0a0f35'); g.addColorStop(1, '#0a0f35'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    stars.slice(0, 50).forEach(s => circle(W / 2 + s[0] * W / 2, s[1] * H * 0.85, s[2] + (got.star ? 0.8 : 0), '#fff'));
+    const t = performance.now() / 1000; this.sun = { x: W * 0.25, y: H * 0.45, r: Math.min(W, H) * 0.12 }; this.moon = { x: W * 0.72, y: H * 0.42, r: Math.min(W, H) * 0.08 };
+    circle(this.sun.x, this.sun.y, this.sun.r * (1.25 + 0.05 * Math.sin(t * 3)), 'rgba(255,220,80,.35)'); circle(this.sun.x, this.sun.y, this.sun.r, '#ffd23f');
+    circle(this.moon.x, this.moon.y, this.moon.r, '#e8e8f0'); circle(this.moon.x - this.moon.r * .3, this.moon.y - this.moon.r * .2, this.moon.r * .18, '#c9c9d6');
+    ctx.fillStyle = '#2f9e44'; ctx.fillRect(0, H * 0.82, W, H * 0.18);
+    text('Day', W * 0.25, H * 0.95, 20, '#fff'); text('Night', W * 0.75, H * 0.95, 20, '#fff');
+    text((got.sun ? '✅' : '⬜') + ' Sun   ' + (got.moon ? '✅' : '⬜') + ' Moon   ' + (got.star ? '✅' : '⬜') + ' Star', W / 2, 64, 20, '#fff');
+  }, down(p) {
+    const d = (o) => Math.hypot(p.x - o.x, p.y - o.y) < o.r + 24;
+    if (d(this.sun)) { got.sun = true; toast('The Sun is our day light. Never look right at it!'); }
+    else if (d(this.moon)) { got.moon = true; toast('The Moon makes no light. It shines with sunlight!'); }
+    else if (p.x > W / 2 && p.y < H * 0.82) { got.star = true; toast('Every star is a faraway sun!'); }
+    if (got.sun && got.moon && got.star) mark(C.sky, 'You found the sky lights');
+  } }; return S;
+};
+
+// ---------- Solar system: real N-body ----------
+SCENES.system = () => {
+  hint('Tap the Sun and the planets! 🪐'); const sys = P.init(P.makeSolarSystem(1)); const bs = sys.bodies; const tapped = new Set();
+  let daysPerSec = 60, trueScale = false, far = false, last = performance.now(); const trails = bs.map(() => []);
+  slider('⏩ Speed', 1, 3000, 1, 60, v => { daysPerSec = v; return v + ' days/s'; });
+  const tb = btn('📏 Real distances', () => { trueScale = !trueScale; tb.classList.toggle('on', trueScale); if (trueScale) mark(C.scale, 'Space is mostly empty'); });
+  btn('🔭 How far are the stars?', () => { far = !far; if (far) mark(C.vast, 'The stars are super far'); });
+  const S = { draw() {
+    const now = performance.now(), dt = Math.min(0.1, (now - last) / 1000); last = now; let adv = daysPerSec * dt;
+    const step = 0.25; let n = Math.ceil(adv / step); for (let i = 0; i < n; i++) P.verletStep(sys, adv / n);
+    starfield(0.5); const cx = W / 2, cy = H / 2 + 14, R = Math.min(W, H) / 2 - 24;
+    const map = (x, y) => { const r = Math.hypot(x, y), a = Math.atan2(y, x), s = trueScale ? R * r / 31 : R * Math.sqrt(r / 31); return [cx + s * Math.cos(a), cy + s * Math.sin(a)]; };
+    // orbit guides
+    bs.slice(1).forEach(b => { ctx.beginPath(); for (let k = 0; k <= 72; k++) { const th = k / 72 * 2 * Math.PI, rr = b.a * (1 - b.e * b.e) / (1 + b.e * Math.cos(th)), w = P.PLANETS.find(p => p.name === b.name).w * P.DEG; const [x, y] = map(rr * Math.cos(th + w), rr * Math.sin(th + w)); k ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } ctx.strokeStyle = 'rgba(150,170,255,.25)'; ctx.lineWidth = 1.5; ctx.stroke(); });
+    this.hits = [];
+    bs.forEach((b, i) => { const [x, y] = map(b.x - bs[0].x, b.y - bs[0].y); const r = i === 0 ? 16 : [4, 6, 6, 5, 12, 11, 8, 8][i - 1];
+      if (i === 0) circle(x, y, 26, 'rgba(255,210,63,.25)'); circle(x, y, r, b.color); if (b.name === 'Saturn') { ctx.beginPath(); ctx.ellipse(x, y, r * 1.9, r * .6, -.4, 0, 7); ctx.strokeStyle = '#f0d9a0'; ctx.lineWidth = 2; ctx.stroke(); }
+      if (tapped.has(b.name)) text(b.name, x, y - r - 6, 13, '#fff'); this.hits.push({ b, x, y }); });
+    const yrs = sys.t / 365.256; text(`Day ${Math.floor(sys.t).toLocaleString()}  ·  ${yrs.toFixed(1)} Earth years`, W / 2, H - 14, 16, '#cfd6ff');
+    tag(trueScale ? 'Real distances (planets drawn much bigger than real)' : 'Distances squished to fit (√ scale), sizes not to scale');
+    if (far) { ctx.fillStyle = 'rgba(5,8,36,.92)'; ctx.fillRect(20, 70, W - 40, 150); const L = W - 100;
+      text('If Sun→Neptune was this long:', W / 2, 98, 17); ctx.fillStyle = '#5b7cff'; ctx.fillRect(50, 110, 4, 16); text('Neptune', 54, 142, 12, '#cfd6ff', 'left');
+      text(`...the nearest other star would be ${Math.round(268000 / 30).toLocaleString()} times farther!`, W / 2, 176, 16, '#ffd23f'); text('(Proxima Centauri: 268,000 AU. Neptune: 30 AU. Light takes 4.2 years to get here.)', W / 2, 202, 13, '#cfd6ff'); }
+  }, down(p) {
+    let best = null, bd = 34; (this.hits || []).forEach(h => { const d = Math.hypot(p.x - h.x, p.y - h.y); if (d < bd) { bd = d; best = h; } });
+    if (!best) return; const b = best.b; tapped.add(b.name);
+    if (b.name === 'Sun') { toast('The Sun is a star! It just looks big because it is close.'); mark(C.sunstar, 'The Sun is a star'); }
+    else { const pl = P.PLANETS.find(q => q.name === b.name); toast(`${b.name}: one trip around the Sun = ${pl.T < 1000 ? Math.round(pl.T) + ' days' : (pl.T / 365.25).toFixed(1) + ' years'}`); }
+    const pc = [...tapped].filter(n => n !== 'Sun').length; if (pc >= 3) mark(C.family, "You met the Sun's family"); if (pc >= 8) mark(C.eight, 'You found all 8 planets');
+  } }; return S;
+};
+
+// ---------- Gravity playground: drag the velocity arrow ----------
+SCENES.launch = () => {
+  hint('Drag the arrow, then press Launch! 🚀'); let sunM = 1, bodyEarths = 1, sys = null, trail = [], vx = 0, vy = P.circularSpeed(1, 1), last = performance.now(), daysPerSec = 40, msgShown = false, launches = 0;
+  const scale = () => Math.min(W, H) * 0.2; // px per AU
+  const arrowPx = () => scale() * 1.0 / P.circularSpeed(1, 1) * 0.9; // px per (AU/day) for the arrow
+  slider('☀️ Sun mass', 0.25, 4, 0.25, 1, v => { sunM = v; return '×' + v; });
+  slider('🪨 Rock mass', 0, 3, 0.1, 0, v => { bodyEarths = Math.pow(10, v); return bodyEarths < 10 ? bodyEarths.toFixed(1) + ' Earths' : Math.round(bodyEarths) + ' Earths'; });
+  btn('🚀 Launch', () => { sys = P.makeLaunch(sunM, bodyEarths * 3.0035e-6, 1, vx, vy); trail = []; msgShown = false; launches++; mark(C.gravity, 'Gravity pulls it toward the Sun'); }, 'big');
+  btn('↺ Reset', () => { sys = null; trail = []; vx = 0; vy = P.circularSpeed(1, 1); });
+  const S = { draw() {
+    const now = performance.now(), dt = Math.min(0.1, (now - last) / 1000); last = now; starfield(0.5); const cx = W / 2, cy = H / 2 + 10, k = scale();
+    ctx.beginPath(); ctx.arc(cx, cy, k, 0, 7); ctx.setLineDash([4, 6]); ctx.strokeStyle = 'rgba(150,170,255,.35)'; ctx.stroke(); ctx.setLineDash([]); text('1 AU (Earth distance)', cx, cy - k - 6, 12, '#8f9ad6');
+    circle(cx, cy, 18 * Math.cbrt(sunM) + 8, 'rgba(255,210,63,.25)'); circle(cx, cy, 18 * Math.cbrt(sunM), '#ffd23f');
+    let px, py;
+    if (sys) { if (sys.status === 'flying') P.launchAdvance(sys, daysPerSec * dt, 8); const st = P.relState(sys); px = cx + st.dx * k; py = cy - st.dy * k;
+      trail.push([px, py]); if (trail.length > 1500) trail.shift();
+      ctx.beginPath(); trail.forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.strokeStyle = '#7fd1ff'; ctx.lineWidth = 2; ctx.stroke();
+      if (sys.status === 'crash' && !msgShown) { msgShown = true; mark(C.orbits, 'Too slow means falling in'); toast('💥 Splash! It fell into the Sun. Try a faster push! ⭐'); }
+      if (sys.status === 'escape' && !msgShown) { msgShown = true; mark(C.orbits, 'Too fast means flying away'); toast('👋 Bye bye! Too fast, it flew away for good! ⭐'); }
+      if (sys.status === 'flying') { const v = Math.hypot(st.dvx, st.dvy) * KMS; text(`speed ${v.toFixed(1)} km/s · distance ${st.r.toFixed(2)} AU · day ${Math.floor(sys.t)}`, W / 2, H - 14, 15, '#cfd6ff');
+        if (st.eps < 0 && sys.t > 200 && !msgShown) { /* bound orbit */ } }
+      if (sys.status !== 'flying') text(sys.status === 'crash' ? 'Crashed! Press Reset' : 'Escaped! Press Reset', W / 2, H - 14, 18, '#ffd23f');
+    } else { px = cx + k; py = cy; const a = arrowPx(); const ex = px + vx * a, ey = py - vy * a; this.tip = { x: ex, y: ey, px, py };
+      ctx.strokeStyle = '#ff9f43'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(ex, ey); ctx.stroke(); circle(ex, ey, 14, '#ff9f43');
+      const sp = Math.hypot(vx, vy), vc = P.circularSpeed(sunM, 1), ve = P.escapeSpeed(sunM, 1);
+      const word = sp < 0.6 * vc ? 'slow 🐢' : sp > ve ? 'super fast ⚡' : Math.abs(sp - vc) < 0.08 * vc ? 'just right 🎯' : 'fast 🐇';
+      text(`${(sp * KMS).toFixed(1)} km/s · ${word}`, ex, ey - 22, 15, '#ffd23f'); }
+    circle(px, py, 8, '#9fe7f0'); tag(`Distances: 1 AU = ${Math.round(k)} px. Sun and rock drawn much bigger than real; crashes use the Sun's true size. Time: ${daysPerSec} days per second.`);
+  }, down(p) { this.dragging = !sys && this.tip && Math.hypot(p.x - this.tip.x, p.y - this.tip.y) < 50; },
+  drag(p) { if (!this.dragging) return; const a = arrowPx(); vx = (p.x - this.tip.px) / a; vy = -(p.y - this.tip.py) / a; const mx = P.escapeSpeed(4, 1) * 1.1, s = Math.hypot(vx, vy); if (s > mx) { vx *= mx / s; vy *= mx / s; } },
+  up() { this.dragging = false; } };
+  return S;
+};
+
+// ---------- Earth spin: day and night ----------
+SCENES.spin = () => {
+  hint('Spin the Earth with your finger! 🌍👆'); let ang = 0, total = 0, auto = false, sawNight = false, sawDayAgain = false, last = performance.now();
+  btn('▶️ Auto spin', function () { auto = !auto; this.classList.toggle('on', auto); });
+  const S = { draw() {
+    const now = performance.now(), dt = Math.min(0.1, (now - last) / 1000); last = now; if (auto) { ang += dt * 0.8; total += dt * 0.8; }
+    starfield(0.6); const cx = W * 0.55, cy = H / 2 + 20, R = Math.min(W * 0.3, H * 0.28);
+    // sunlight from the left
+    for (let i = 0; i < 6; i++) { ctx.strokeStyle = 'rgba(255,210,63,.35)'; ctx.lineWidth = 3; const y = cy - R + i * R * 0.4; ctx.beginPath(); ctx.moveTo(20, y); ctx.lineTo(cx - R - 20, y); ctx.stroke(); }
+    circle(20, cy, 40, '#ffd23f'); text('Sun this way', 70, cy - R - 20, 14, '#ffd23f', 'left');
+    // earth seen from above the North Pole; spins counter-clockwise
+    ctx.save(); ctx.translate(cx, cy); ctx.beginPath(); ctx.arc(0, 0, R, 0, 7); ctx.fillStyle = '#2f6fd6'; ctx.fill(); ctx.clip(); ctx.rotate(-ang);
+    [[0.5, 0.2, 0.35], [-0.4, 0.5, 0.3], [-0.2, -0.55, 0.28], [0.6, -0.45, 0.2]].forEach(l => circle(l[0] * R, l[1] * R, l[2] * R, '#3fa34d')); ctx.rotate(ang);
+    ctx.fillStyle = 'rgba(0,0,20,.62)'; ctx.fillRect(0, -R, R, 2 * R); ctx.restore();
+    circle(cx, cy, 6, '#fff'); text('North Pole', cx, cy + 22, 12, '#fff');
+    // the kid's spot
+    const sx = cx + Math.cos(Math.PI - ang) * R * 0.92, sy = cy - Math.sin(Math.PI - ang) * R * 0.92; const day = Math.cos(Math.PI - ang) < 0; // left side faces the Sun
+    circle(sx, sy, 13, day ? '#ffd23f' : '#8a7dff'); text('🧒', sx, sy + 6, 18);
+    const hours = ((12 + ang / (2 * Math.PI) * 24) % 24 + 24) % 24, hh = Math.floor(hours), mm = Math.floor((hours - hh) * 60);
+    text(day ? '☀️ Daytime for you' : '🌙 Nighttime for you', W * 0.55, 74, 22, day ? '#ffd23f' : '#c9c2ff');
+    text(`Your clock: ${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}  ·  spins: ${(total / (2 * Math.PI)).toFixed(1)}`, W * 0.55, 100, 16, '#cfd6ff');
+    if (!day) sawNight = true; if (sawNight && day) sawDayAgain = true;
+    if (Math.abs(total) >= 2 * Math.PI) mark(C.spin, 'One spin = one day');
+    if (sawDayAgain) mark(C.daynight, 'Night when your side faces away from the Sun');
+    tag('Sizes and Sun distance not to scale. One real spin takes 23 h 56 min (sidereal day); noon to noon is 24 h.');
+  }, drag(p, d) { const cx = W * 0.55, cy = H / 2 + 20; const a1 = Math.atan2(-(p.y - d.y - cy), p.x - d.x - cx), a2 = Math.atan2(-(p.y - cy), p.x - cx); let da = a2 - a1; if (da > Math.PI) da -= 2 * Math.PI; if (da < -Math.PI) da += 2 * Math.PI; ang += da; total += da; } };
+  return S;
+};
+
+// ---------- Seasons: real 23.44° tilt ----------
+SCENES.seasons = () => {
+  hint('Slide through the year. Watch the Sun get high or low! 🍂❄️🌸☀️'); let day = 92, lat = 41.9, seen = { high: false, low: false };
+  const MONTHS = ['Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec', 'Jan', 'Feb'];
+  slider('📅 Date', 0, 365, 1, 92, v => { day = v; const d = new Date(Date.UTC(2026, 2, 20) + v * 864e5); return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }); });
+  const places = [['🏠 Chicago', 41.9], ['🌴 Equator', 0], ['🐧 Far north', 70], ['🦘 Sydney', -33.9]]; const pb = [];
+  places.forEach(([n, l]) => { const b = btn(n, () => { lat = l; pb.forEach(x => x.classList.remove('on')); b.classList.add('on'); }); pb.push(b); }); pb[0].classList.add('on');
+  const S = { draw() {
+    starfield(0.4); const dec = P.declination(day), h = P.noonSunHeight(lat, dec), L = P.dayLengthHours(lat, dec);
+    // left: orbit view (axis always tilted the same way)
+    const ox = W * 0.27, oy = H * 0.52, orx = Math.min(W * 0.22, H * 0.38), ory = orx * 0.5; ctx.beginPath(); ctx.ellipse(ox, oy, orx, ory, 0, 0, 7); ctx.strokeStyle = 'rgba(150,170,255,.35)'; ctx.stroke();
+    circle(ox, oy, 22, '#ffd23f'); const lon = P.solarLongitude(day) + Math.PI; // Earth's heliocentric longitude
+    const ex = ox + orx * Math.cos(lon), ey = oy + ory * Math.sin(lon); circle(ex, ey, 14, '#4aa3ff');
+    const t = P.TILT * P.DEG; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(ex + 24 * Math.sin(t), ey - 24 * Math.cos(t)); ctx.lineTo(ex - 24 * Math.sin(t), ey + 24 * Math.cos(t)); ctx.stroke();
+    text('N', ex + 30 * Math.sin(t), ey - 30 * Math.cos(t), 12); text('Tilt 23.4°, always pointing the same way', ox, oy + ory + 34, 13, '#cfd6ff');
+    // right: ground view at noon
+    const gx = W * 0.56, gw = W * 0.4, gy = H * 0.8, gr = Math.max(40, Math.min(gw * 0.45, gy - 165));
+    ctx.fillStyle = '#2f9e44'; ctx.fillRect(gx, gy, gw, 8); ctx.beginPath(); ctx.arc(gx + gw / 2, gy, gr, Math.PI, 2 * Math.PI); ctx.strokeStyle = 'rgba(255,255,255,.2)'; ctx.stroke();
+    const sa = Math.max(-5, h) * P.DEG; const sx = gx + gw / 2 - gr * Math.cos(sa), sy = gy - gr * Math.sin(sa); circle(sx, sy, 16, h > 0 ? '#ffd23f' : '#665');
+    ctx.strokeStyle = '#ffd23f'; ctx.setLineDash([4, 5]); ctx.beginPath(); ctx.moveTo(gx + gw / 2, gy); ctx.lineTo(sx, sy); ctx.stroke(); ctx.setLineDash([]);
+    text('🧒', gx + gw / 2, gy - 2, 26);
+    text(`Noon Sun height: ${Math.max(0, h).toFixed(0)}°`, gx + gw / 2, 76, 20, '#ffd23f');
+    // day length bar
+    const bx = gx, by = 90, bw = gw; ctx.fillStyle = '#1b2260'; ctx.fillRect(bx, by, bw, 22); ctx.fillStyle = '#ffd23f'; ctx.fillRect(bx + bw * (12 - L / 2) / 24, by, bw * L / 24, 22);
+    text(`Daylight: ${Math.floor(L)} h ${Math.round((L % 1) * 60)} min`, bx + bw / 2, by + 44, 17, '#fff');
+    const mid = (s) => s; const season = lat >= 0 ? ['🌸 Spring', '☀️ Summer', '🍂 Fall', '❄️ Winter'] : ['🍂 Fall', '❄️ Winter', '🌸 Spring', '☀️ Summer'];
+    text(season[Math.floor(((day + 0) % 365.25) / 91.3) % 4] + (lat >= 0 ? '' : ' (south)'), W * 0.27, Math.max(84, oy - ory - 30), 22);
+    if (dec > 20) seen.high = true; if (dec < -20) seen.low = true; if (seen.high && seen.low) mark(C.seasons, 'Tilt makes the seasons');
+    tag('Orbit and Earth drawn not to scale (real orbit is almost a circle). Sun height and daylight are computed for real; air bending of light is ignored.');
+  } }; return S;
+};
+
+// ---------- Moon phases: real geometry ----------
+SCENES.moon = () => {
+  hint('Drag the Moon around the Earth! 🌙'); let el = 90, playing = false, played = 0, last = performance.now(); const seen = new Set();
+  btn('▶️ Play one month', () => { playing = true; played = 0; }, 'big');
+  const S = { draw() {
+    const now = performance.now(), dt = Math.min(0.1, (now - last) / 1000); last = now;
+    if (playing) { const dd = dt * 4; played += dd; el = (el + dd / P.SYNODIC * 360) % 360; if (played >= P.SYNODIC) { playing = false; mark(C.moonorbit, 'The Moon goes around us in about 29½ days'); } }
+    starfield(0.6); const cx = W * 0.36, cy = H / 2 + 14, R = Math.min(W * 0.28, H * 0.36);
+    for (let i = 0; i < 5; i++) { ctx.strokeStyle = 'rgba(255,210,63,.3)'; ctx.lineWidth = 3; const y = cy - R + i * R * 0.5; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(40, y); ctx.stroke(); } text('☀️ Sunlight', 10, cy - R - 16, 14, '#ffd23f', 'left');
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.strokeStyle = 'rgba(150,170,255,.35)'; ctx.setLineDash([4, 6]); ctx.stroke(); ctx.setLineDash([]);
+    circle(cx, cy, 22, '#4aa3ff'); ctx.beginPath(); ctx.arc(cx, cy, 22, -Math.PI / 2, Math.PI / 2); ctx.fillStyle = 'rgba(0,0,20,.6)'; ctx.fill();
+    // elongation 0 = Moon between Earth and Sun (Sun on the left); counter-clockwise seen from north
+    const a = Math.PI + el * P.DEG; const mx = cx + R * Math.cos(a), my = cy - R * Math.sin(a); this.m = { x: mx, y: my, cx, cy };
+    circle(mx, my, 16, '#e8e8f0'); ctx.beginPath(); ctx.arc(mx, my, 16, -Math.PI / 2, Math.PI / 2); ctx.fillStyle = 'rgba(0,0,20,.7)'; ctx.fill();
+    // what you see from Earth
+    const vx = W * 0.8, vy = H / 2, vr = Math.min(W * 0.14, H * 0.25); const f = P.illuminatedFraction(el);
+    circle(vx, vy, vr, '#2a2d44'); ctx.save(); ctx.translate(vx, vy); ctx.fillStyle = '#f4f1de'; const waxing = el < 180; ctx.beginPath();
+    ctx.arc(0, 0, vr, -Math.PI / 2, Math.PI / 2, !waxing); const k = Math.cos(el * P.DEG); ctx.ellipse(0, 0, vr * Math.abs(k), vr, 0, Math.PI / 2, -Math.PI / 2, (k > 0) === waxing ? true : false);
+    ctx.fill(); ctx.restore();
+    text('What you see from Earth', vx, vy - vr - 16, 15, '#cfd6ff'); text(P.phaseName(el), vx, vy + vr + 30, 20, '#ffd23f'); text(`${Math.round(f * 100)}% lit · day ${(el / 360 * P.SYNODIC).toFixed(1)} of ${P.SYNODIC}`, vx, vy + vr + 54, 14, '#cfd6ff');
+    const nm = Math.round(el / 90) % 4; if (Math.abs(el - nm * 90) < 12 || Math.abs(el - 360) < 12) seen.add(nm); if (seen.size === 4) mark(C.phases, 'You saw new, half, full and half Moons');
+    tag('Moon distance and sizes not to scale (the real Moon is 30 Earth-widths away). Phases use the real Sun–Earth–Moon angle.');
+  }, down(p) { this.grab = this.m && Math.hypot(p.x - this.m.x, p.y - this.m.y) < 60; if (this.grab) playing = false; },
+  drag(p) { if (!this.grab) return; const a = Math.atan2(-(p.y - this.m.cy), p.x - this.m.cx); el = (((a - Math.PI) / P.DEG) % 360 + 360) % 360; }, up() { this.grab = false; } };
+  return S;
+};
+
+function loop() { if (scene) { ctx.clearRect(0, 0, W, H); scene.draw(); } requestAnimationFrame(loop); }
+// tabs 7 and 8 (lab.js, spacetime.js) load after this script, so start once the page has parsed them
+document.addEventListener('DOMContentLoaded', () => {
+resize(); drawMap(); let startTab = 'lab'; try { startTab = localStorage.getItem(KEY + '.tab') || 'lab'; } catch (e) {} if (!SCENES[startTab] || HIDDEN_TABS.includes(startTab)) startTab = 'lab';
+const qs = new URLSearchParams(location.search).get('tab'); if (qs && SCENES[qs]) startTab = HIDDEN_TABS.includes(qs) ? 'lab' : qs; go(startTab); loop();
+});
+</script>
+<script src="planet-data.js?v=19"></script>
+<script src="photos-data.js?v=19"></script>
+<script src="textures.js?v=19"></script>
+<script src="voice-data.js?v=19"></script>
+<script src="voice-data-more.js?v=19"></script>
+<script src="voice-data-b1.js?v=19"></script>
+<script src="voice-data-b2.js?v=19"></script>
+<script src="voice-data-b3.js?v=19"></script>
+<script src="voice.js?v=19"></script>
+<script src="lab.js?v=19"></script>
+<script src="spacetime.js?v=19"></script>
+<script src="milankovitch-data.js?v=19"></script>
+<script src="milankovitch.js?v=19"></script>
+<script src="milankovitch-notes.js?v=19"></script>
+<script src="milankovitch-scene.js?v=19"></script>
+<script src="milankovitch-ui.js?v=19"></script>
+<script src="goldilocks-data.js?v=19"></script>
+<script src="goldilocks.js?v=19"></script>
+<script src="goldilocks-notes.js?v=19"></script>
+<script src="goldilocks-scene.js?v=19"></script>
+<script src="goldilocks-ui.js?v=19"></script>
+<script src="m3d-core.js?v=19"></script>
+<script src="m3d-notes.js?v=19"></script>
+<script src="m3d-eve-data.js?v=19"></script>
+<script src="m3d-say.js?v=19"></script>
+<script src="moon3d.js?v=19"></script>
+<script src="moon3d-b.js?v=19"></script>
+<script src="moon-walk.js?v=19"></script>
+<script src="seasons3d.js?v=19"></script>
+<script src="atoms3d.js?v=19"></script>
+<script src="atoms-notes.js?v=19"></script>
+<script src="quantum3d.js?v=19"></script>
+<script src="quantum-notes.js?v=19"></script>
+<script src="heat3d.js?v=19"></script>
+<script src="heat-notes.js?v=19"></script>
+<script src="water3d.js?v=19"></script>
+<script src="water-notes.js?v=19"></script>
+<script>
+// "Show map" toggle: on tabs 7-8 the map folds up to give the big views more room (tabs 1-6 unchanged)
+(function () { const m = document.getElementById('map'), t = document.getElementById('mapTitle'), b = document.createElement('button'); b.className = 'btn'; b.id = 'mapFold';
+  m.classList.add('fold'); const upd = () => { b.textContent = m.classList.contains('fold') ? '🗺️ Show map' : 'Hide map'; b.style.display = document.body.classList.contains('wide') ? '' : 'none'; };
+  b.onclick = () => { m.classList.toggle('fold'); upd(); }; t.insertBefore(b, t.lastElementChild); new MutationObserver(upd).observe(document.body, { attributes: true, attributeFilter: ['class'] }); upd(); })();
+</script>
+</body></html>

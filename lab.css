@@ -1,0 +1,122 @@
+/* Planet Lab + Spacetime (tabs 7 and 8). Loaded after the main styles; nothing here touches the first 6 tabs. */
+body.wide #map.fold #mapInner{display:none}
+#mapFold{min-height:44px;font-size:14px}
+.lp{position:absolute;z-index:5;background:#0e1440;border:2px solid #2b357a;color:#fff;display:flex;flex-direction:column;box-shadow:0 8px 30px rgba(0,0,0,.5);touch-action:pan-y}
+.lp.land{top:8px;right:8px;bottom:8px;width:min(470px,52%);border-radius:20px}
+.lp.port{left:8px;right:8px;bottom:8px;height:62%;border-radius:20px}
+.lp[hidden]{display:none}
+.lp-head{display:flex;align-items:center;gap:8px;padding:8px 8px 4px 10px}
+.lp-ball{width:72px;height:72px;flex:0 0 72px}
+.lp-title{flex:1;min-width:0}
+.lp-title h2{margin:0;font-size:26px;line-height:1.1}
+.lp-title p{margin:2px 0 0;font-size:15px;color:#cfd6ff;line-height:1.25}
+.lp-x{min-width:48px;min-height:48px;border:0;border-radius:14px;background:#262e63;color:#fff;font-size:22px;font-weight:700;cursor:pointer}
+.lp-tabs{display:flex;flex-wrap:wrap;gap:6px;padding:4px 8px 6px;flex:0 0 auto;scrollbar-width:none}
+.lp-tabs button{flex:0 0 auto;min-height:48px;min-width:56px;border:0;border-radius:14px;background:#262e63;color:#fff;font-size:15px;font-weight:700;padding:0 10px;cursor:pointer}
+.lp-tabs button.on{background:var(--accent);color:#1b1b3a}
+.lp-body{flex:1;overflow-y:auto;padding:4px 12px 14px;-webkit-overflow-scrolling:touch;position:relative}
+.lp-body h3{margin:6px 0;font-size:22px}
+.lp-body p{margin:6px 0;font-size:16px;line-height:1.35}
+.lp-body .small{font-size:13px;color:#aab3e8}
+.lp-body .big{font-size:21px;font-weight:700}
+.lp-body b.y{color:var(--accent)}
+.lp-cv{display:block;width:100%;border-radius:14px;background:#070b2c;margin:6px 0;touch-action:pan-y}
+.lp-row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.lp-row .btn{min-height:52px;font-size:17px}
+.lp-range{display:flex;align-items:center;gap:10px;background:#262e63;border-radius:14px;padding:6px 12px;font-weight:700;min-height:52px}
+.lp-range input{flex:1;height:40px;accent-color:var(--accent);min-width:80px}
+.lp-tag{position:relative;display:inline-block;background:#ff9f43;color:#1b1b3a;font-size:13px;font-weight:700;padding:3px 8px;border-radius:10px;margin:2px 0}
+.lp-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:8px 0}
+.lp-card{background:#1d2558;border-radius:14px;padding:10px}
+.lp-card .k{font-size:14px;color:#aab3e8}.lp-card .v{font-size:22px;font-weight:700;color:var(--accent)}.lp-card .s{font-size:13px;color:#cfd6ff}
+.badge{display:inline-block;background:#ff5c8a;color:#fff;border-radius:10px;padding:2px 8px;font-size:13px;font-weight:700;vertical-align:middle}
+.lp-thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin:8px 0}
+.lp-thumbs button{border:0;padding:0;border-radius:12px;overflow:hidden;background:#000;aspect-ratio:1;cursor:pointer;min-height:88px}
+.lp-thumbs img{width:100%;height:100%;object-fit:cover;display:block}
+.lp-src a{color:#cfd6ff;word-break:break-word}.lp-src li{margin:6px 0;font-size:14px}
+/* photo gallery */
+#gal{position:fixed;inset:0;z-index:50;background:#000;touch-action:none;overflow:hidden;user-select:none;-webkit-user-select:none}
+#gal[hidden]{display:none}
+.g-track{position:absolute;inset:0;will-change:transform}
+.g-slide{position:absolute;top:0;bottom:0;width:100%;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.g-slide img{max-width:100%;max-height:100%;will-change:transform;transform-origin:50% 50%;-webkit-user-drag:none;pointer-events:none}
+.g-btn{position:absolute;z-index:2;min-width:56px;min-height:56px;border:0;border-radius:28px;background:rgba(20,26,70,.75);color:#fff;font-size:28px;font-weight:700;cursor:pointer}
+.g-close{top:max(10px,env(safe-area-inset-top));right:10px}
+.g-prev{left:10px;top:50%;transform:translateY(-50%)}.g-next{right:10px;top:50%;transform:translateY(-50%)}
+.g-count{position:absolute;top:max(22px,env(safe-area-inset-top));left:16px;color:#fff;font-weight:700;font-size:16px;background:rgba(20,26,70,.75);padding:6px 12px;border-radius:14px}
+.g-cap{position:absolute;left:0;right:0;bottom:0;padding:12px 16px max(14px,env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(0,0,0,.85) 30%);color:#fff;pointer-events:auto}
+.g-cap p{margin:3px 0;max-width:900px}.g-t{font-size:19px;font-weight:700}.g-m{font-size:15px;color:#ffd23f}.g-c{font-size:12px;color:#cfd6ff}.g-c a{color:#fff}
+#gal.bare .g-cap,#gal.bare .g-prev,#gal.bare .g-next,#gal.bare .g-count{opacity:0;pointer-events:none}
+.g-hint{position:absolute;left:50%;top:max(22px,env(safe-area-inset-top));transform:translateX(-50%);color:#cfd6ff;font-size:13px;background:rgba(20,26,70,.6);padding:4px 10px;border-radius:10px}
+/* spacetime */
+#stCanvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;z-index:1}
+.st-label{position:absolute;z-index:2;transform:translate(-50%,0);font-weight:700;font-size:14px;color:#fff;text-shadow:0 0 3px #000,0 1px 3px #000;pointer-events:none;white-space:nowrap}
+#stageWrap .tag{z-index:3}#hint{z-index:3}#toast{z-index:6}
+@media (max-width:700px){.lp-title h2{font-size:22px}.lp.land{width:56%}}
+
+/* keep the orange 'scaled' tag visible when the Lab panel covers the bottom/right of the stage */
+body.lp-open #tag{right:auto;bottom:auto;left:10px;top:46px;max-width:min(60%,520px);text-align:left}
+/* v3: Pluto / Charon */
+.badge.dwarf{background:#9b5cff;font-size:12px;letter-spacing:.04em}.badge.moon{background:#5c7cff;font-size:12px;letter-spacing:.04em}
+.lp-title h2 .badge{position:relative;top:-3px}
+ul.lp-check{list-style:none;padding:0;margin:6px 0 10px}ul.lp-check li{font-size:17px;margin:4px 0;padding:6px 10px;background:rgba(255,255,255,.07);border-radius:10px}
+#hint{transition:opacity .25s}
+.st-label.dwarf{color:#f0dcff}
+/* v5: Air, Rings, Mountains, Moons */
+.lp-gasbar{display:flex;height:30px;border-radius:15px;overflow:hidden;margin:8px 0;border:2px solid rgba(255,255,255,.15)}
+.lp-gasbar span{min-width:6px;cursor:pointer;transition:filter .15s}.lp-gasbar span.on{filter:brightness(1.25);box-shadow:inset 0 0 0 3px #ffd23f}
+.lp-chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+.lp-chip{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:6px 12px;border-radius:22px;border:2px solid #3a4386;background:#1b2150;color:#fff;font:inherit;font-size:15px;cursor:pointer}
+span.lp-chip{cursor:default;min-height:36px}
+.lp-chip i{width:14px;height:14px;border-radius:50%;display:inline-block}.lp-chip.on{border-color:#ffd23f;background:#2a3170}
+.lp-icechip{display:inline-block;background:#bfe6ff;color:#0d2a4a;font-weight:700;font-size:13px;padding:3px 9px;border-radius:12px;margin:4px 0}
+.lp-ice{background:rgba(120,190,255,.12);border:2px solid rgba(160,215,255,.45);border-radius:14px;padding:8px 12px;margin:8px 0}
+.lp-ice p{margin:4px 0}.lp-ice b{color:#dff2ff}
+.lp-moon .v{font-size:18px}
+.lp-body a { color: #cfd6ff; }
+/* v6: moon stories (Planet Lab only), a one-open-at-a-time list inside the panel */
+.lp-stories{display:flex;flex-direction:column;gap:8px;margin:8px 0}
+.lp-story{background:#1d2558;border:2px solid #2b357a;border-radius:14px;overflow:hidden}
+.lp-story.open{border-color:#4a56a8}
+.lp-story-h{display:flex;align-items:center;flex-wrap:wrap;gap:8px;width:100%;min-height:52px;padding:6px 12px;border:0;background:transparent;color:#fff;font:inherit;font-size:18px;font-weight:700;text-align:left;cursor:pointer}
+.lp-story-h .nm{color:var(--accent)}.lp-story-h .tagline{font-size:14px;font-weight:400;color:#cfd6ff}.lp-story-h .lp-icechip{margin:0}
+.lp-story-h .chev{margin-left:auto;font-size:18px;transition:transform .2s}.lp-story.open .chev{transform:rotate(180deg)}
+.lp-story-b{padding:0 12px 8px}.lp-story-b p{font-size:17px;line-height:1.45}.lp-story-b p.small{font-size:13px}
+.lp-story-b[hidden]{display:none}
+/* v6: 🔊 Read to me: a small outlined chip like ⓘ Scale, never over the scene */
+.lp-tabs .lp-say,.lp-say{flex:0 0 auto;min-height:44px;min-width:44px;padding:0 12px;border:1.5px solid #3a4380;border-radius:22px;background:transparent;color:#cfd6ff;font:inherit;font-size:14px;font-weight:700;cursor:pointer;margin-left:auto}
+.lp-say.on,.lp-tabs .lp-say.on{border-color:var(--accent);color:var(--accent);background:rgba(255,210,63,.08)}
+.lp-say[hidden]{display:none}
+.scale-pop .lp-say.mini{position:absolute;right:50px;top:4px;min-height:36px;font-size:13px;padding:0 10px;margin:0}
+.scale-pop b{margin-right:170px}
+/* v7: 🧑‍🚀 On the surface (Lab only) */
+.lp-surfcards{grid-template-columns:repeat(auto-fill,minmax(max(190px,calc(50% - 10px)),1fr))}
+.lp-surfcards .v{font-size:19px;line-height:1.2;overflow-wrap:anywhere}
+.lp-surf{background:rgba(255,255,255,.05);border-left:4px solid var(--accent);border-radius:12px;padding:8px 12px;margin:8px 0}
+.lp-surf>b{font-size:17px;color:#fff}.lp-surf p{margin:4px 0}.lp-surf p.small a{overflow-wrap:anywhere}
+.lp-surfice{margin:10px 0}.lp-surfice .lp-icechip{display:inline-block;margin:2px 4px 2px 0}
+/* v9: interactive Mars narration: a small "now reading" line under the tabs (never over the pictures), a soft glow on what Eve talks about, and the mini Jump! moment */
+/* v10: the now-reading line is its own row above the card (no clipping, never over the text) */
+.lp-now{flex:0 0 auto;position:relative;z-index:1;margin:0 12px 6px;padding:5px 10px;border-radius:12px;background:#1c2350;border:1px solid rgba(255,210,63,.25);color:#cfd6ff;font-size:14px;line-height:1.35;max-height:none;overflow:visible}
+.lp-now[hidden]{display:none}
+.lp-now .vo-ic{font-size:12px;opacity:.8}
+.lp-now .w-on{color:var(--accent);font-weight:700}
+.vo-glow{outline:3px solid rgba(255,210,63,.85);outline-offset:2px;border-radius:12px;box-shadow:0 0 14px rgba(255,210,63,.35);transition:outline-color .3s,box-shadow .3s}
+.vo-on .vo-tap{cursor:pointer}
+.lp-minijump{display:flex;align-items:center;gap:10px;margin:8px 0;background:#1d2558;border-radius:14px;padding:6px 10px}
+.lp-minijump canvas{flex:1 1 auto;width:100%;height:120px;display:block;min-width:0}
+.lp-minijump .btn{flex:0 0 auto;min-height:48px;min-width:88px}
+@media (prefers-reduced-motion:reduce){.vo-glow{transition:none}}
+.lp-card .lp-info { font-size: 12px; opacity: .8; margin-top: 4px; }
+
+/* v10: ⏮ Start over and ⏸ Pause / ▶ Continue beside 🔊 Read to me / ⏹ Stop; one unit that never splits, shown only while reading */
+.lp-sayg{display:inline-flex;flex:0 0 auto;flex-wrap:nowrap;align-items:center;gap:6px;margin-left:auto}
+.lp-sayg .lp-say{margin-left:0}
+.lp-tabs .lp-say.lp-ctl,.lp-say.lp-ctl{min-width:44px;min-height:44px;padding:0 10px;font-size:13px;border-color:#2f3870;color:#aeb7ee;white-space:nowrap}
+.lp-tabs .lp-say.lp-rs{padding:0;width:44px;font-size:16px}
+.lp-say.lp-ctl.on{border-color:var(--accent);color:var(--accent);background:rgba(255,210,63,.08)}
+.lp-say.lp-ctl[hidden]{display:none}
+
+/* v19: summer/winter block is full width so the headline isn't squeezed into one auto-fill column */
+#lp-seasons{grid-template-columns:1fr}
+#lp-seasons .lp-ex{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-top:8px}

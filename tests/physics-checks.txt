@@ -1,0 +1,43 @@
+Space Explorer physics checks — 2026-10-28T23:06:01.623Z
+Integrator: velocity Verlet, dt = 0.25 day, 9 bodies (Sun + 8 planets), units AU / Msun / day
+
+Ran 125000 simulated days (342.2 Earth orbits) in 0.2 s wall time
+
+PASS  Energy conservation: max |ΔE/E0| = 1.80e-7 over 342 Earth orbits (tolerance 1e-6)
+PASS  Angular momentum conservation: max |ΔL/L0| = 2.35e-14 (tolerance 1e-10)
+
+T²/a³ uses the sim's own measured a = (r_min + r_max)/2 and the sim's period, scaled by (M☉+m) so the ideal value is exactly 1.
+Planet     sim period (d)   real (d)    error    turns   a_sim (AU)  T²(M☉+m)/a³ (yr²/AU³)
+Mercury           87.986     87.969   0.019%   1420      0.3872   0.99993
+Venus            224.705    224.701   0.002%    556      0.7233   0.99999
+Earth            365.261    365.256   0.001%    342      1.0000   1.00002
+Mars             687.000    686.980   0.003%    181      1.5237   1.00010
+Jupiter         4335.961   4332.590   0.078%     28      5.1991   1.00368
+Saturn         10781.567  10759.220   0.208%     11      9.5518   1.00007
+Uranus         30862.010  30688.500   0.565%      4     19.2597   0.99936
+Neptune        59595.022  60190.000  -0.989%      2     29.8705   0.99890
+
+Tolerance: 0.5% for Mercury–Saturn; 1.5% for Uranus/Neptune, where only 2–4 orbits fit in the run and the giant planets tug each other
+(the real long-term average periods come from the real starting positions, which this sim does not use).
+PASS  Period Mercury: 87.99 d vs real 87.969 d (0.019%, tolerance 0.5%)
+PASS  Period Venus: 224.71 d vs real 224.701 d (0.002%, tolerance 0.5%)
+PASS  Period Earth: 365.26 d vs real 365.256 d (0.001%, tolerance 0.5%)
+PASS  Period Mars: 687.00 d vs real 686.98 d (0.003%, tolerance 0.5%)
+PASS  Period Jupiter: 4335.96 d vs real 4332.59 d (0.078%, tolerance 0.5%)
+PASS  Period Saturn: 10781.57 d vs real 10759.22 d (0.208%, tolerance 0.5%)
+PASS  Period Uranus: 30862.01 d vs real 30688.5 d (0.565%, tolerance 1.5%)
+PASS  Period Neptune: 59595.02 d vs real 60190 d (-0.989%, tolerance 1.5%)
+PASS  Kepler's third law: T²/a³ ranges 0.99890–1.00368 yr²/AU³, mean 1.00026, spread 0.478% (tolerance 1%)
+
+PASS  Escape case (1.05 × escape speed at 1 AU): status=escape after 6359 d, specific energy 3.034e-5 > 0
+PASS  Crash case (0.02 × circular speed at 1 AU): status=crash after 64.58 d, closest 4.599e-3 AU ≤ R_sun 0.0046505 AU
+PASS  Bound control (circular speed, 10 yr): status=flying, r = 1.000000 AU
+PASS  Just-bound control (0.95 × escape speed, 10 yr): status=flying, eps=-2.885e-5 < 0
+PASS  Heavier Sun (4 M☉) captures a body at 1 M☉ escape speed: status=flying
+
+PASS  Solstice sun declination: June 23.44°, Dec -23.44° (yearly max/min; expect ±23.44°)
+PASS  Equinox day length (Chicago 41.9°N): 12.00 h (expect 12 h, geometric)
+      Chicago noon sun: June 71.5°, Dec 24.7°; day length June 15.05 h, Dec 8.95 h
+PASS  Moon phases: new at 0 d, full at 14.77 d, synodic month 29.530589 d
+
+ALL PASS

@@ -1,0 +1,37 @@
+/* Module 10 "💧 Goldilocks Lab" (goldilocks*.js). Builds on lab.css (.lp, .lp-card, .st-label) and milankovitch.css (.mk-read, .mk-strip, .mk-inset, .mk-panel). */
+.gw-read .gw-brow{margin:4px 0 2px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.gw-badge{display:inline-block;font-size:22px;font-weight:900;letter-spacing:.5px;padding:3px 12px;border-radius:999px;border:2px solid #fff;text-shadow:none;box-shadow:0 2px 6px rgba(0,0,0,.5)}
+.gw-b-liquid{background:#1f7ae0;color:#fff;border-color:#9fd0ff}
+.gw-b-ice{background:#e6f4ff;color:#123;border-color:#fff}
+.gw-b-steam{background:#e0702a;color:#fff;border-color:#ffc08a}
+.gw-b-gone{background:#5a4a6a;color:#fff;border-color:#c9b8e8}
+.gw-plus{font-size:18px;font-weight:800;color:#fff}
+.gw-read .gw-why{font-size:15px;color:#fff;font-weight:700;margin:2px 0 3px}
+.gw-read .gw-gl{margin-top:3px;font-size:13px;color:#cfe6ff;background:rgba(9,14,52,.7);border-radius:8px;padding:3px 7px;display:inline-block}
+.gw-strip{height:92px}
+.gw-panel .gw-chart{display:block;width:100%;border-radius:10px;margin:6px 0}
+.gw-gbox{background:rgba(127,211,255,.08);border:1px dashed rgba(127,211,255,.5);border-radius:10px;padding:6px 10px;margin:8px 0;font-size:14px;line-height:1.45;color:#dfe8ff}
+.gw-intro{background:rgba(127,211,255,.10);border:1px solid rgba(127,211,255,.35);border-radius:12px;padding:4px 12px;margin:8px 0}
+.gw-how{display:inline-block;font-size:11px;font-weight:800;padding:1px 6px;border-radius:999px;margin:0 1px}
+.gw-how.gw-m{background:#1d6b3a;color:#d6ffe4}
+.gw-how.gw-g{background:#7a5a10;color:#ffeab0}
+.gw-how.gw-c{background:#2b357a;color:#dfe4ff}
+.gw-wlist{display:flex;flex-direction:column;gap:8px}
+.gw-wcard{display:block;text-align:left}
+.gw-wcard.on{outline:2px solid #ffd23f}
+.gw-wcard .btn.gw-pre{min-height:44px;font-size:16px;padding:0 12px;margin-bottom:4px}
+.gw-wcard .s{font-size:13px;line-height:1.35}
+.gw-tags{font-size:12px;color:#b8c0ee;margin-top:4px;line-height:1.6}
+.gw-red{background:rgba(255,106,69,.08);border:1px solid rgba(255,106,69,.4);border-radius:12px;padding:2px 12px;margin:10px 0}
+.mk-lab.gw-lab-hz{color:#9dffbf;font-size:15px}
+.mk-lab.gw-lab-hot{color:#ffc08a}
+.mk-lab.gw-lab-cold{color:#bfe6ff}
+.mk-lab.gw-lab-me{color:#ffe066;font-size:15px}
+.mk-lab.gw-lab-gh{color:#b8c0ee;font-size:12px}
+.mk-lab.gw-lab-keep{color:#9dffbf}
+.mk-lab.gw-lab-lost{color:#ffb3a0}
+.mk-lab.gw-lab-fld{color:#cdb8ff}
+#controls .btn[hidden]{display:none}
+body.gw-on #controls .btn.gw-room.on,body.gw-on #controls .btn.gw-star.on,body.gw-on #controls .btn.gw-icy.on,body.gw-on #controls .btn.gw-grown.on,body.gw-on #controls .btn.gw-field.on{background:var(--accent,#ffd23f);color:#111}
+@media (max-width:700px){.gw-badge{font-size:18px}.gw-read .gw-why{font-size:13px}}
+.gw-dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin:0 2px 0 4px;vertical-align:middle;border:1px solid rgba(0,0,0,.5)}
