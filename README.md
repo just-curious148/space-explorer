@@ -1,5 +1,9 @@
 # Space Explorer
 
+**Live demo:** [onyx-sonnet-y283.here.now](https://onyx-sonnet-y283.here.now/)
+
+![Space Explorer on a desktop browser](screenshots/desktop.png)
+
 An interactive, iPad-first space science app for kids: ten labs
 (Planet Lab with Pluto and Charon, Spacetime, Ice Age Clock, Moon,
 Seasons, Goldilocks, Heat, Water, Atoms, Quantum) running on real
@@ -7,17 +11,33 @@ physics and NASA data, with pre-recorded narration. I built it for my
 son with a team of Grok Bot agents: I wrote the spec, directed the
 build, tested every lab on an iPad, and shipped it as a static site.
 
-Run it locally with `python3 -m http.server 8000`. The physics checks
-and the review log are in this repo.
-
 This repo is the app plus the build log: the spec, what broke and how it
 was fixed, and the decisions on accuracy, voice, hosting, and keys. My
 other build, a multi-agent YouTube production pipeline, is in
 [hard-to-vary](https://github.com/just-curious148/hard-to-vary).
 
-![Space Explorer on a desktop browser](screenshots/desktop.png)
-
 ![Space Explorer at iPad size](screenshots/ipad.png)
+
+## How it works
+
+The app is a static site. A shared physics module drives the labs;
+wording is signed off first, then recorded as Eve clips so every
+device hears the same guide.
+
+```mermaid
+flowchart LR
+  data[NASA-sourced numbers] --> physics[physics.js]
+  physics --> labs[Labs]
+  physics --> tests[physics-check.js]
+  copy[Signed-off wording] --> voice[build-voice.py]
+  voice --> labs
+  labs --> site[Static site]
+```
+
+- Physics engine and n-body / seasons math: [`physics.js`](physics.js)
+- Headless physics checks (energy, periods, Kepler III, escape/crash, equinox day length): [`tests/physics-check.js`](tests/physics-check.js)
+- Planet and Pluto data, with labeled NASA disagreements: [`planet-data.js`](planet-data.js)
+- Narration pipeline (reads `XAI_API_KEY` from the environment, never writes it): [`tools/build-voice.py`](tools/build-voice.py)
 
 ## What I asked for
 
@@ -42,7 +62,7 @@ A few things I was particular about:
 I was free to improve the design when that made the result better, as
 long as those requirements stayed and the changes were reported.
 
-## What the agents built
+## What I shipped
 
 A static web app you can open in a browser. The later modules include:
 
@@ -60,9 +80,8 @@ A static web app you can open in a browser. The later modules include:
 - **Atoms and Quantum.** Later rooms, still written in plain words.
 
 Narration is pre-recorded in Eve's voice and played from MP3s in the
-repo, so every device hears the same guide. Before a release, the agents
-ran physics checks and live tests at iPad (portrait and landscape) and
-desktop sizes.
+repo, so every device hears the same guide. Before a release, physics checks and live tests run at iPad
+(portrait and landscape) and desktop sizes.
 
 ## What broke, and what changed
 
