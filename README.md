@@ -1,5 +1,7 @@
 # Space Explorer
 
+[![Physics checks](https://github.com/just-curious148/space-explorer/actions/workflows/physics.yml/badge.svg)](https://github.com/just-curious148/space-explorer/actions/workflows/physics.yml)
+
 **Live demo:** [onyx-sonnet-y283.here.now](https://onyx-sonnet-y283.here.now/)
 
 ![Space Explorer on a desktop browser](screenshots/desktop.png)
